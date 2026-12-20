@@ -1,0 +1,299 @@
+// Calendário de Conteúdo — JavaScript puro, sem framework.
+// Os posts ficam salvos no localStorage do navegador.
+
+"use strict";
+
+const CHAVE_ARMAZENAMENTO = "calendario-de-conteudo-v1";
+
+const ROTULOS_STATUS = {
+  ideia: "💡 Ideia",
+  rascunho: "✏️ Rascunho",
+  agendado: "📅 Agendado",
+  publicado: "✅ Publicado",
+};
+
+// Posts de exemplo, mostrados só na primeira visita para a pessoa
+// entender como o app funciona. Podem ser editados ou apagados.
+const POSTS_EXEMPLO = [
+  {
+    id: "exemplo-1",
+    titulo: "Bastidores: como preparamos as encomendas",
+    legenda: "Por trás de cada pedido tem muito capricho 💛\nConta pra gente: você gosta de ver os bastidores?",
+    plataforma: "Instagram",
+    data: "",
+    status: "ideia",
+  },
+  {
+    id: "exemplo-2",
+    titulo: "Promoção da semana",
+    legenda: "Só até sábado: 15% OFF nos itens selecionados. Chama no WhatsApp e garante o seu!",
+    plataforma: "Facebook",
+    data: "",
+    status: "rascunho",
+  },
+];
+
+// ---------- Estado ----------
+
+let posts = carregarPosts();
+let filtroStatus = "todos";
+let filtroPlataforma = "todas";
+let termoBusca = "";
+
+// ---------- Elementos da página ----------
+
+const formulario = document.getElementById("formulario-post");
+const campoId = document.getElementById("campo-id");
+const campoTitulo = document.getElementById("campo-titulo");
+const campoLegenda = document.getElementById("campo-legenda");
+const campoPlataforma = document.getElementById("campo-plataforma");
+const campoData = document.getElementById("campo-data");
+const campoStatus = document.getElementById("campo-status");
+const botaoSalvar = document.getElementById("botao-salvar");
+const botaoCancelar = document.getElementById("botao-cancelar");
+const tituloFormulario = document.getElementById("titulo-formulario");
+const campoBusca = document.getElementById("campo-busca");
+const selectPlataforma = document.getElementById("filtro-plataforma");
+const listaPosts = document.getElementById("lista-posts");
+const mensagemVazia = document.getElementById("mensagem-vazia");
+const estatisticas = document.getElementById("estatisticas");
+const aviso = document.getElementById("aviso");
+
+// ---------- Persistência ----------
+
+function carregarPosts() {
+  try {
+    const salvo = localStorage.getItem(CHAVE_ARMAZENAMENTO);
+    if (salvo === null) return [...POSTS_EXEMPLO]; // primeira visita
+    const dados = JSON.parse(salvo);
+    return Array.isArray(dados) ? dados : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarPosts() {
+  localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(posts));
+}
+
+// ---------- Utilidades ----------
+
+function escaparHtml(texto) {
+  // Evita que texto digitado pelo usuário quebre a página (XSS).
+  return String(texto ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function formatarData(dataIso) {
+  if (!dataIso) return "sem data";
+  const [ano, mes, dia] = dataIso.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+function mostrarAviso(mensagem) {
+  aviso.textContent = mensagem;
+  aviso.hidden = false;
+  setTimeout(() => { aviso.hidden = true; }, 2600);
+}
+
+function gerarId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// ---------- Renderização ----------
+
+function postsVisiveis() {
+  const termo = termoBusca.trim().toLowerCase();
+  return posts
+    .filter((post) => filtroStatus === "todos" || post.status === filtroStatus)
+    .filter((post) => filtroPlataforma === "todas" || post.plataforma === filtroPlataforma)
+    .filter((post) =>
+      !termo ||
+      post.titulo.toLowerCase().includes(termo) ||
+      (post.legenda || "").toLowerCase().includes(termo))
+    // Com data primeiro (mais próxima no topo); sem data vão para o fim.
+    .sort((a, b) => (a.data || "9999") < (b.data || "9999") ? -1 : 1);
+}
+
+function renderizarEstatisticas() {
+  const contar = (status) => posts.filter((post) => post.status === status).length;
+  estatisticas.innerHTML = `
+    <span class="estatistica"><strong>${posts.length}</strong> posts no total</span>
+    <span class="estatistica"><strong>${contar("ideia")}</strong> ideias</span>
+    <span class="estatistica"><strong>${contar("agendado")}</strong> agendados</span>
+    <span class="estatistica"><strong>${contar("publicado")}</strong> publicados</span>`;
+}
+
+function renderizarLista() {
+  const visiveis = postsVisiveis();
+  mensagemVazia.hidden = visiveis.length > 0;
+  if (visiveis.length === 0 && posts.length > 0) {
+    mensagemVazia.textContent = "Nenhum post bate com esse filtro/busca. Tente outra combinação 🔎";
+  }
+
+  listaPosts.innerHTML = visiveis.map((post) => `
+    <article class="cartao" data-status="${escaparHtml(post.status)}">
+      <div class="cartao-topo">
+        <h3>${escaparHtml(post.titulo)}</h3>
+        <span class="etiqueta">🗓️ ${formatarData(post.data)}</span>
+      </div>
+      <div class="etiquetas">
+        <span class="etiqueta status-${escaparHtml(post.status)}">${ROTULOS_STATUS[post.status] || escaparHtml(post.status)}</span>
+        <span class="etiqueta">${escaparHtml(post.plataforma)}</span>
+      </div>
+      ${post.legenda ? `<p class="legenda">${escaparHtml(post.legenda)}</p>` : ""}
+      <div class="cartao-acoes">
+        <button type="button" data-acao="copiar" data-id="${post.id}">📋 Copiar legenda</button>
+        <button type="button" data-acao="editar" data-id="${post.id}">✏️ Editar</button>
+        <button type="button" class="perigo" data-acao="excluir" data-id="${post.id}">🗑️ Excluir</button>
+      </div>
+    </article>`).join("");
+}
+
+function renderizar() {
+  renderizarEstatisticas();
+  renderizarLista();
+}
+
+// ---------- CRUD ----------
+
+function limparFormulario() {
+  formulario.reset();
+  campoId.value = "";
+  tituloFormulario.textContent = "Novo post";
+  botaoSalvar.textContent = "Adicionar post";
+  botaoCancelar.hidden = true;
+}
+
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  const dados = {
+    titulo: campoTitulo.value.trim(),
+    legenda: campoLegenda.value.trim(),
+    plataforma: campoPlataforma.value,
+    data: campoData.value,
+    status: campoStatus.value,
+  };
+  if (!dados.titulo) return;
+
+  if (campoId.value) {
+    const indice = posts.findIndex((post) => post.id === campoId.value);
+    if (indice >= 0) posts[indice] = { ...posts[indice], ...dados };
+    mostrarAviso("Post atualizado ✔");
+  } else {
+    posts.push({ id: gerarId(), ...dados });
+    mostrarAviso("Post adicionado ✔");
+  }
+
+  salvarPosts();
+  limparFormulario();
+  renderizar();
+});
+
+botaoCancelar.addEventListener("click", limparFormulario);
+
+listaPosts.addEventListener("click", async (evento) => {
+  const botao = evento.target.closest("button[data-acao]");
+  if (!botao) return;
+  const post = posts.find((item) => item.id === botao.dataset.id);
+  if (!post) return;
+
+  if (botao.dataset.acao === "copiar") {
+    const texto = post.legenda || post.titulo;
+    try {
+      await navigator.clipboard.writeText(texto);
+      mostrarAviso("Legenda copiada 📋");
+    } catch {
+      mostrarAviso("Não consegui copiar automaticamente 😕");
+    }
+  }
+
+  if (botao.dataset.acao === "editar") {
+    campoId.value = post.id;
+    campoTitulo.value = post.titulo;
+    campoLegenda.value = post.legenda || "";
+    campoPlataforma.value = post.plataforma;
+    campoData.value = post.data || "";
+    campoStatus.value = post.status;
+    tituloFormulario.textContent = "Editar post";
+    botaoSalvar.textContent = "Salvar alterações";
+    botaoCancelar.hidden = false;
+    campoTitulo.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (botao.dataset.acao === "excluir") {
+    if (!confirm(`Excluir o post "${post.titulo}"?`)) return;
+    posts = posts.filter((item) => item.id !== post.id);
+    salvarPosts();
+    renderizar();
+    mostrarAviso("Post excluído 🗑️");
+  }
+});
+
+// ---------- Filtros e busca ----------
+
+document.querySelectorAll("[data-filtro-status]").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    document.querySelectorAll("[data-filtro-status]")
+      .forEach((item) => item.classList.remove("ativo"));
+    botao.classList.add("ativo");
+    filtroStatus = botao.dataset.filtroStatus;
+    renderizarLista();
+  });
+});
+
+selectPlataforma.addEventListener("change", () => {
+  filtroPlataforma = selectPlataforma.value;
+  renderizarLista();
+});
+
+campoBusca.addEventListener("input", () => {
+  termoBusca = campoBusca.value;
+  renderizarLista();
+});
+
+// ---------- Exportar / importar JSON ----------
+
+document.getElementById("botao-exportar").addEventListener("click", () => {
+  const conteudo = JSON.stringify(posts, null, 2);
+  const url = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "calendario-de-conteudo.json";
+  link.click();
+  URL.revokeObjectURL(url);
+  mostrarAviso("Backup exportado ⬇");
+});
+
+document.getElementById("campo-importar").addEventListener("change", async (evento) => {
+  const arquivo = evento.target.files[0];
+  if (!arquivo) return;
+  try {
+    const dados = JSON.parse(await arquivo.text());
+    if (!Array.isArray(dados)) throw new Error("formato inválido");
+    // Mantém só itens com título e preenche campos que faltarem.
+    posts = dados
+      .filter((item) => item && typeof item.titulo === "string" && item.titulo.trim())
+      .map((item) => ({
+        id: String(item.id || gerarId()),
+        titulo: item.titulo,
+        legenda: String(item.legenda || ""),
+        plataforma: String(item.plataforma || "Instagram"),
+        data: String(item.data || ""),
+        status: ROTULOS_STATUS[item.status] ? item.status : "ideia",
+      }));
+    salvarPosts();
+    renderizar();
+    mostrarAviso(`${posts.length} posts importados ⬆`);
+  } catch {
+    mostrarAviso("Arquivo inválido: esperava um JSON exportado daqui 😕");
+  }
+  evento.target.value = ""; // permite importar o mesmo arquivo de novo
+});
+
+// Primeira renderização
+renderizar();

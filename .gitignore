@@ -1,0 +1,7 @@
+# Backup exportado pelo app (dados do usuário, não do projeto)
+calendario-de-conteudo.json
+
+# Sistema operacional / editor
+.DS_Store
+Thumbs.db
+.vscode/

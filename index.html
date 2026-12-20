@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendário de Conteúdo — planeje os posts do seu negócio</title>
+  <meta name="description" content="App web gratuito para pequenos negócios planejarem posts: ideias, legendas, datas e status, direto no navegador.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <p class="selo">para pequenos negócios</p>
+      <h1>Calendário<br>de Conteúdo</h1>
+      <p class="subtitulo">
+        Planeje os posts da semana sem planilha confusa: anote a ideia,
+        escreva a legenda, marque a data e acompanhe o que já foi publicado.
+        Tudo fica salvo no seu navegador.
+      </p>
+      <div class="estatisticas" id="estatisticas" aria-label="Resumo dos posts"></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="painel formulario-painel" aria-labelledby="titulo-formulario">
+      <h2 id="titulo-formulario">Novo post</h2>
+      <form id="formulario-post">
+        <input type="hidden" id="campo-id">
+
+        <label for="campo-titulo">Título / ideia do post *</label>
+        <input type="text" id="campo-titulo" placeholder="Ex.: Promoção de sexta no salão" required maxlength="120">
+
+        <label for="campo-legenda">Legenda</label>
+        <textarea id="campo-legenda" rows="5" placeholder="Escreva a legenda aqui. Depois é só copiar e colar na rede social."></textarea>
+
+        <div class="linha-dupla">
+          <div>
+            <label for="campo-plataforma">Plataforma</label>
+            <select id="campo-plataforma">
+              <option>Instagram</option>
+              <option>Facebook</option>
+              <option>TikTok</option>
+              <option>WhatsApp</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div>
+            <label for="campo-data">Data prevista</label>
+            <input type="date" id="campo-data">
+          </div>
+        </div>
+
+        <label for="campo-status">Status</label>
+        <select id="campo-status">
+          <option value="ideia">💡 Ideia</option>
+          <option value="rascunho">✏️ Rascunho</option>
+          <option value="agendado">📅 Agendado</option>
+          <option value="publicado">✅ Publicado</option>
+        </select>
+
+        <div class="acoes-formulario">
+          <button type="submit" class="botao principal" id="botao-salvar">Adicionar post</button>
+          <button type="button" class="botao discreto" id="botao-cancelar" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <hr>
+
+      <h3>Backup dos seus posts</h3>
+      <p class="texto-pequeno">
+        Os posts ficam no <code>localStorage</code> deste navegador.
+        Exporte um arquivo JSON para guardar ou levar para outro aparelho.
+      </p>
+      <div class="acoes-formulario">
+        <button type="button" class="botao discreto" id="botao-exportar">⬇ Exportar JSON</button>
+        <label class="botao discreto arquivo" for="campo-importar">⬆ Importar JSON</label>
+        <input type="file" id="campo-importar" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section class="painel lista-painel" aria-labelledby="titulo-lista">
+      <div class="lista-cabecalho">
+        <h2 id="titulo-lista">Seus posts</h2>
+        <input type="search" id="campo-busca" placeholder="🔎 Buscar por título ou legenda...">
+      </div>
+
+      <div class="filtros" role="group" aria-label="Filtrar por status">
+        <button type="button" class="filtro ativo" data-filtro-status="todos">Todos</button>
+        <button type="button" class="filtro" data-filtro-status="ideia">💡 Ideias</button>
+        <button type="button" class="filtro" data-filtro-status="rascunho">✏️ Rascunhos</button>
+        <button type="button" class="filtro" data-filtro-status="agendado">📅 Agendados</button>
+        <button type="button" class="filtro" data-filtro-status="publicado">✅ Publicados</button>
+        <select id="filtro-plataforma" aria-label="Filtrar por plataforma">
+          <option value="todas">Todas as plataformas</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>TikTok</option>
+          <option>WhatsApp</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <p id="mensagem-vazia" class="vazio" hidden>
+        Nenhum post por aqui ainda. Adicione a primeira ideia no formulário ao lado 👈
+      </p>
+      <div id="lista-posts" class="lista-posts"></div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Feito com HTML, CSS e JavaScript puro — sem framework e sem servidor.</p>
+  </footer>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
