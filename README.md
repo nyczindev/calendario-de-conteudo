@@ -7,6 +7,8 @@ sem build e sem servidor.
 
 **▶️ Demo ao vivo:** https://nyczindev.github.io/calendario-de-conteudo/
 
+![Screenshot do Calendário de Conteúdo](docs/screenshot.png)
+
 ## Por que eu fiz
 
 Muito pequeno negócio posta "quando lembra", porque planilha de conteúdo
