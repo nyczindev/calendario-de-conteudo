@@ -18,7 +18,7 @@ web: manipulação do DOM, eventos, formulários e persistência local.
 
 ## Funcionalidades
 
-- ➕ Criar, editar e excluir posts (título, legenda, plataforma, data e status)
+- ➕ Criar, editar, duplicar e excluir posts (título, legenda, plataforma, data e status)
 - 🏷️ Status do post: ideia, rascunho, agendado ou publicado
 - 🔎 Busca por título/legenda e filtros por status e plataforma
 - 📋 Botão para copiar a legenda e colar direto na rede social

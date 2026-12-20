@@ -148,6 +148,7 @@ function renderizarLista() {
       <div class="cartao-acoes">
         <button type="button" data-acao="copiar" data-id="${post.id}">📋 Copiar legenda</button>
         <button type="button" data-acao="editar" data-id="${post.id}">✏️ Editar</button>
+        <button type="button" data-acao="duplicar" data-id="${post.id}">⧉ Duplicar</button>
         <button type="button" class="perigo" data-acao="excluir" data-id="${post.id}">🗑️ Excluir</button>
       </div>
     </article>`).join("");
@@ -223,6 +224,21 @@ listaPosts.addEventListener("click", async (evento) => {
     botaoCancelar.hidden = false;
     campoTitulo.focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (botao.dataset.acao === "duplicar") {
+    // Cópia como ideia nova, sem data: ótimo para posts que se repetem
+    // toda semana (promoção de sexta, bastidores etc.).
+    posts.push({
+      ...post,
+      id: gerarId(),
+      titulo: `${post.titulo} (cópia)`,
+      data: "",
+      status: "ideia",
+    });
+    salvarPosts();
+    renderizar();
+    mostrarAviso("Post duplicado como ideia ⧉");
   }
 
   if (botao.dataset.acao === "excluir") {
