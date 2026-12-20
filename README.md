@@ -5,9 +5,7 @@ anotar ideias, escrever legendas, marcar datas e acompanhar o que já foi
 publicado. Feito com **HTML, CSS e JavaScript puro** — sem framework,
 sem build e sem servidor.
 
-<!-- Demo (ativar o GitHub Pages e descomentar):
-     **Demo:** https://nyczindev.github.io/calendario-de-conteudo/
-     ![Screenshot do app](docs/screenshot.png) -->
+**▶️ Demo ao vivo:** https://nyczindev.github.io/calendario-de-conteudo/
 
 ## Por que eu fiz
 
