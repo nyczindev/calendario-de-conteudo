@@ -254,9 +254,12 @@ listaPosts.addEventListener("click", async (evento) => {
 
 document.querySelectorAll("[data-filtro-status]").forEach((botao) => {
   botao.addEventListener("click", () => {
-    document.querySelectorAll("[data-filtro-status]")
-      .forEach((item) => item.classList.remove("ativo"));
+    document.querySelectorAll("[data-filtro-status]").forEach((item) => {
+      item.classList.remove("ativo");
+      item.setAttribute("aria-pressed", "false");
+    });
     botao.classList.add("ativo");
+    botao.setAttribute("aria-pressed", "true");
     filtroStatus = botao.dataset.filtroStatus;
     renderizarLista();
   });
@@ -279,7 +282,7 @@ document.getElementById("botao-exportar").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "calendario-de-conteudo.json";
+  link.download = `calendario-de-conteudo-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   URL.revokeObjectURL(url);
   mostrarAviso("Backup exportado ⬇");

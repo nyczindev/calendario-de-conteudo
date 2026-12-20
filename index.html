@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendário de Conteúdo — planeje os posts do seu negócio</title>
   <meta name="description" content="App web gratuito para pequenos negócios planejarem posts: ideias, legendas, datas e status, direto no navegador.">
+  <meta property="og:title" content="Calendário de Conteúdo">
+  <meta property="og:description" content="Planeje os posts do seu negócio: ideias, legendas, datas e status, direto no navegador.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#8a4b2a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -81,15 +86,15 @@
     <section class="painel lista-painel" aria-labelledby="titulo-lista">
       <div class="lista-cabecalho">
         <h2 id="titulo-lista">Seus posts</h2>
-        <input type="search" id="campo-busca" placeholder="🔎 Buscar por título ou legenda...">
+        <input type="search" id="campo-busca" placeholder="🔎 Buscar por título ou legenda..." aria-label="Buscar posts por título ou legenda">
       </div>
 
       <div class="filtros" role="group" aria-label="Filtrar por status">
-        <button type="button" class="filtro ativo" data-filtro-status="todos">Todos</button>
-        <button type="button" class="filtro" data-filtro-status="ideia">💡 Ideias</button>
-        <button type="button" class="filtro" data-filtro-status="rascunho">✏️ Rascunhos</button>
-        <button type="button" class="filtro" data-filtro-status="agendado">📅 Agendados</button>
-        <button type="button" class="filtro" data-filtro-status="publicado">✅ Publicados</button>
+        <button type="button" class="filtro ativo" data-filtro-status="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="filtro" data-filtro-status="ideia" aria-pressed="false">💡 Ideias</button>
+        <button type="button" class="filtro" data-filtro-status="rascunho" aria-pressed="false">✏️ Rascunhos</button>
+        <button type="button" class="filtro" data-filtro-status="agendado" aria-pressed="false">📅 Agendados</button>
+        <button type="button" class="filtro" data-filtro-status="publicado" aria-pressed="false">✅ Publicados</button>
         <select id="filtro-plataforma" aria-label="Filtrar por plataforma">
           <option value="todas">Todas as plataformas</option>
           <option>Instagram</option>
