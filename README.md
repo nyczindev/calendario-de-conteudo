@@ -4,6 +4,8 @@
 
 <p align="center"><strong><a href="https://nyczindev.github.io/calendario-de-conteudo/">▶️ Abrir a demo</a></strong> · <strong><a href="https://github.com/nyczindev/calendario-de-conteudo/releases/latest">⬇ Baixar a release</a></strong></p>
 
+
+<p align="center">🌐 <a href="README_EN.md">English version</a></p>
 App web para pequenos negócios planejarem os posts das redes sociais:
 anotar ideias, escrever legendas, marcar datas e acompanhar o que já foi
 publicado. Feito com **HTML, CSS e JavaScript puro** — sem framework,
