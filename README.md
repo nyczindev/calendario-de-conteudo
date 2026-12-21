@@ -1,8 +1,8 @@
 <p align="center"><img src="docs/banner.svg" alt="Calendário de Conteúdo" width="100%"></p>
 
-<p align="center">[![Release](https://img.shields.io/github/v/release/nyczindev/calendario-de-conteudo?label=release&color=8a4b2a)](https://github.com/nyczindev/calendario-de-conteudo/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![HTML/CSS/JS](https://img.shields.io/badge/HTML%20%2F%20CSS%20%2F%20JS-puro-f59e0b.svg)](#tecnologias) [![Demo ao vivo](https://img.shields.io/badge/demo-ao%20vivo-22c55e.svg)](https://nyczindev.github.io/calendario-de-conteudo/)</p>
+<p align="center"><a href="https://github.com/nyczindev/calendario-de-conteudo/releases"><img alt="Release" src="https://img.shields.io/github/v/release/nyczindev/calendario-de-conteudo?label=release&color=8a4b2a"></a> <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a> <a href="#tecnologias"><img alt="HTML/CSS/JS" src="https://img.shields.io/badge/HTML%20%2F%20CSS%20%2F%20JS-puro-f59e0b.svg"></a> <a href="https://nyczindev.github.io/calendario-de-conteudo/"><img alt="Demo ao vivo" src="https://img.shields.io/badge/demo-ao%20vivo-22c55e.svg"></a></p>
 
-<p align="center">**[▶️ Abrir a demo](https://nyczindev.github.io/calendario-de-conteudo/)** · **[⬇ Baixar a release](https://github.com/nyczindev/calendario-de-conteudo/releases/latest)**</p>
+<p align="center"><strong><a href="https://nyczindev.github.io/calendario-de-conteudo/">▶️ Abrir a demo</a></strong> · <strong><a href="https://github.com/nyczindev/calendario-de-conteudo/releases/latest">⬇ Baixar a release</a></strong></p>
 
 App web para pequenos negócios planejarem os posts das redes sociais:
 anotar ideias, escrever legendas, marcar datas e acompanhar o que já foi
