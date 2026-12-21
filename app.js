@@ -314,5 +314,22 @@ document.getElementById("campo-importar").addEventListener("change", async (even
   evento.target.value = ""; // permite importar o mesmo arquivo de novo
 });
 
+
+// Exportar CSV (abre no Excel/Google Planilhas; ; como separador p/ PT-BR)
+document.getElementById("botao-exportar-csv").addEventListener("click", () => {
+  const escapar = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const linhas = [["titulo","legenda","plataforma","data","status"].join(";")];
+  for (const post of posts) {
+    linhas.push([post.titulo, post.legenda, post.plataforma, post.data, ROTULOS_STATUS[post.status] || post.status].map(escapar).join(";"));
+  }
+  const url = URL.createObjectURL(new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `calendario-de-conteudo-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+  mostrarAviso("CSV exportado ⬇");
+});
+
 // Primeira renderização
 renderizar();

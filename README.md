@@ -24,6 +24,7 @@ web: manipulação do DOM, eventos, formulários e persistência local.
 - 📋 Botão para copiar a legenda e colar direto na rede social
 - 💾 Persistência em `localStorage` (os dados ficam salvos no navegador)
 - ⬇️⬆️ Exportar e importar backup em JSON
+- 📄 Exportar CSV para abrir os posts no Excel/Google Planilhas
 - 📊 Contadores no topo: total, ideias, agendados e publicados
 - 📱 Layout responsivo (funciona bem no celular)
 
