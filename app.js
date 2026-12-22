@@ -164,10 +164,10 @@ function renderizarLista() {
       </div>
       ${post.legenda ? `<p class="legenda">${escaparHtml(post.legenda)}</p>` : ""}
       <div class="cartao-acoes">
-        <button type="button" data-acao="copiar" data-id="${post.id}">📋 Copiar legenda</button>
-        <button type="button" data-acao="editar" data-id="${post.id}">✏️ Editar</button>
-        <button type="button" data-acao="duplicar" data-id="${post.id}">⧉ Duplicar</button>
-        <button type="button" class="perigo" data-acao="excluir" data-id="${post.id}">🗑️ Excluir</button>
+        <button type="button" data-acao="copiar" data-id="${escaparHtml(post.id)}">📋 Copiar legenda</button>
+        <button type="button" data-acao="editar" data-id="${escaparHtml(post.id)}">✏️ Editar</button>
+        <button type="button" data-acao="duplicar" data-id="${escaparHtml(post.id)}">⧉ Duplicar</button>
+        <button type="button" class="perigo" data-acao="excluir" data-id="${escaparHtml(post.id)}">🗑️ Excluir</button>
       </div>
     </article>`).join("");
 }
@@ -313,23 +313,50 @@ document.getElementById("campo-importar").addEventListener("change", async (even
     const dados = JSON.parse(await arquivo.text());
     if (!Array.isArray(dados)) throw new Error("formato inválido");
     // Mantém só itens com título e preenche campos que faltarem.
-    posts = dados
+    // O id vem do arquivo: só aceita padrão seguro (letras, números,
+    // - e _) e sem repetir; qualquer outro é regenerado. Id cru no
+    // HTML quebrava o atributo data-id e injetava marcação (XSS), e
+    // id duplicado fazia excluir um post apagar todos com o mesmo id.
+    const idsUsados = new Set();
+    const idSeguro = (idBruto) => {
+      let id = String(idBruto || "");
+      if (!/^[A-Za-z0-9_-]+$/.test(id) || idsUsados.has(id)) {
+        do { id = gerarId(); } while (idsUsados.has(id));
+      }
+      idsUsados.add(id);
+      return id;
+    };
+    const importados = dados
       .filter((item) => item && typeof item.titulo === "string" && item.titulo.trim())
       .map((item) => ({
-        id: String(item.id || gerarId()),
+        id: idSeguro(item.id),
         titulo: item.titulo,
         legenda: String(item.legenda || ""),
         plataforma: String(item.plataforma || "Instagram"),
         data: String(item.data || ""),
         status: ROTULOS_STATUS[item.status] ? item.status : "ideia",
       }));
+    // Arquivo sem nenhum post válido NÃO apaga os posts atuais.
+    if (importados.length === 0) {
+      mostrarAviso("Arquivo sem posts válidos: seus posts foram mantidos 😕");
+      return;
+    }
+    // Importar substitui tudo: confirmar antes de trocar os dados.
+    if (posts.length > 0 && !confirm(
+      `Importar ${importados.length} posts? Isso substitui seus ${posts.length} posts atuais.`
+    )) {
+      mostrarAviso("Importação cancelada: seus posts foram mantidos.");
+      return;
+    }
+    posts = importados;
     salvarPosts();
     renderizar();
     mostrarAviso(`${posts.length} posts importados ⬆`);
   } catch {
     mostrarAviso("Arquivo inválido: esperava um JSON exportado daqui 😕");
+  } finally {
+    evento.target.value = ""; // permite importar o mesmo arquivo de novo
   }
-  evento.target.value = ""; // permite importar o mesmo arquivo de novo
 });
 
 
