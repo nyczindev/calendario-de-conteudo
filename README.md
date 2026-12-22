@@ -106,5 +106,6 @@ versão com login e banco de dados para acessar de vários aparelhos.
 
 ## Changelog
 
+- **v1.1.2** (22/12/2026) — favicon, meta tags de compartilhamento e acessibilidade.
 - **v1.1.0** (21/12/2026) — ⚠️ Alerta de post atrasado (data passou e ainda não publicou), no cartão e nos contadores
 - **v1.0.0** (21/12/2026) — primeira versão pública, com release para download.
