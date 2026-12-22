@@ -25,6 +25,7 @@ web: manipulação do DOM, eventos, formulários e persistência local.
 ## Funcionalidades
 
 - ➕ Criar, editar, duplicar e excluir posts (título, legenda, plataforma, data e status)
+- ⚠️ Alerta de post atrasado (data passou e ainda não publicou), no cartão e nos contadores
 - 🏷️ Status do post: ideia, rascunho, agendado ou publicado
 - 🔎 Busca por título/legenda e filtros por status e plataforma
 - 📋 Botão para copiar a legenda e colar direto na rede social
@@ -98,3 +99,8 @@ calendario-de-conteudo/
 Próximos passos que quero explorar: visão de calendário mensal,
 arrastar e soltar para mudar a data do post e, mais para frente, uma
 versão com login e banco de dados para acessar de vários aparelhos.
+
+## Changelog
+
+- **v1.1.0** (21/12/2026) — ⚠️ Alerta de post atrasado (data passou e ainda não publicou), no cartão e nos contadores
+- **v1.0.0** (21/12/2026) — primeira versão pública, com release para download.

@@ -118,13 +118,18 @@ function postsVisiveis() {
     .sort((a, b) => (a.data || "9999") < (b.data || "9999") ? -1 : 1);
 }
 
+function estaAtrasado(post) {
+  return post.data && post.status !== "publicado" && post.data < new Date().toISOString().slice(0, 10);
+}
+
 function renderizarEstatisticas() {
   const contar = (status) => posts.filter((post) => post.status === status).length;
   estatisticas.innerHTML = `
     <span class="estatistica"><strong>${posts.length}</strong> posts no total</span>
     <span class="estatistica"><strong>${contar("ideia")}</strong> ideias</span>
     <span class="estatistica"><strong>${contar("agendado")}</strong> agendados</span>
-    <span class="estatistica"><strong>${contar("publicado")}</strong> publicados</span>`;
+    <span class="estatistica"><strong>${contar("publicado")}</strong> publicados</span>
+    <span class="estatistica"><strong>${posts.filter(estaAtrasado).length}</strong> atrasados ⚠️</span>`;
 }
 
 function renderizarLista() {
@@ -143,6 +148,7 @@ function renderizarLista() {
       <div class="etiquetas">
         <span class="etiqueta status-${escaparHtml(post.status)}">${ROTULOS_STATUS[post.status] || escaparHtml(post.status)}</span>
         <span class="etiqueta">${escaparHtml(post.plataforma)}</span>
+        ${estaAtrasado(post) ? '<span class="etiqueta status-atrasado">⚠️ Atrasado</span>' : ""}
       </div>
       ${post.legenda ? `<p class="legenda">${escaparHtml(post.legenda)}</p>` : ""}
       <div class="cartao-acoes">
