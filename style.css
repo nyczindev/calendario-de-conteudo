@@ -121,8 +121,17 @@ select {
 }
 
 input:focus, textarea:focus, select:focus {
-  outline: 2px solid var(--mostarda);
-  border-color: var(--mostarda);
+  /* Terracota escura, não mostarda: o mostarda sobre o papel tinha
+     contraste de só 2,04:1, abaixo dos 3:1 recomendados para foco. */
+  outline: 3px solid var(--terracota-escura);
+  outline-offset: 1px;
+  border-color: var(--terracota-escura);
+}
+
+/* Foco visível também em botões/links ao navegar por teclado. */
+button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--terracota-escura);
+  outline-offset: 2px;
 }
 
 textarea { resize: vertical; }
@@ -156,7 +165,6 @@ textarea { resize: vertical; }
 
 .botao.principal:hover { background: var(--terracota-escura); }
 .botao.discreto { border-color: var(--borda); font-weight: 600; }
-.botao.arquivo { display: inline-block; margin: 0; }
 
 /* ---------- Lista ---------- */
 

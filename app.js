@@ -61,19 +61,64 @@ const aviso = document.getElementById("aviso");
 
 // ---------- Persistência ----------
 
+function normalizarPosts(dados) {
+  // Limpeza única para dados que vêm de fora (localStorage ou arquivo
+  // importado): mantém só itens com título de verdade e garante que
+  // todo campo seja do tipo esperado. Sem isso, um titulo numérico
+  // quebrava a busca (toLowerCase) e uma data numérica quebrava a
+  // formatação (split). O id só é aceito em padrão seguro (letras,
+  // números, - e _) e sem repetir: id cru no HTML quebrava o atributo
+  // data-id e injetava marcação (XSS), e id duplicado fazia excluir
+  // um post apagar todos com o mesmo id.
+  if (!Array.isArray(dados)) return [];
+  const idsUsados = new Set();
+  const idSeguro = (idBruto) => {
+    let id = String(idBruto || "");
+    if (!/^[A-Za-z0-9_-]+$/.test(id) || idsUsados.has(id)) {
+      do { id = gerarId(); } while (idsUsados.has(id));
+    }
+    idsUsados.add(id);
+    return id;
+  };
+  return dados
+    .filter((item) => item && typeof item.titulo === "string" && item.titulo.trim())
+    .map((item) => ({
+      id: idSeguro(item.id),
+      titulo: item.titulo,
+      legenda: typeof item.legenda === "string" ? item.legenda : "",
+      plataforma:
+        typeof item.plataforma === "string" && item.plataforma
+          ? item.plataforma
+          : "Instagram",
+      // Data só no formato AAAA-MM-DD; qualquer outra coisa vira "sem data".
+      data:
+        typeof item.data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.data)
+          ? item.data
+          : "",
+      status: ROTULOS_STATUS[item.status] ? item.status : "ideia",
+    }));
+}
+
 function carregarPosts() {
   try {
     const salvo = localStorage.getItem(CHAVE_ARMAZENAMENTO);
     if (salvo === null) return [...POSTS_EXEMPLO]; // primeira visita
-    const dados = JSON.parse(salvo);
-    return Array.isArray(dados) ? dados : [];
+    return normalizarPosts(JSON.parse(salvo));
   } catch {
     return [];
   }
 }
 
 function salvarPosts() {
-  localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(posts));
+  // Quota cheia ou modo privado faz setItem lançar exceção: avisar em
+  // vez de quebrar no meio da ação fingindo que salvou.
+  try {
+    localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(posts));
+    return true;
+  } catch {
+    mostrarAviso("Não consegui salvar no navegador 😕 Exporte um backup JSON para não perder seus posts.");
+    return false;
+  }
 }
 
 // ---------- Utilidades ----------
@@ -105,10 +150,15 @@ function dataLocalHoje() {
   return `${ano}-${mes}-${dia}`;
 }
 
+let timerAviso = null;
+
 function mostrarAviso(mensagem) {
   aviso.textContent = mensagem;
   aviso.hidden = false;
-  setTimeout(() => { aviso.hidden = true; }, 2600);
+  // Cancela o timer do aviso anterior: sem isso, um aviso novo sumia
+  // antes da hora, escondido pelo timer do aviso que veio antes.
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => { aviso.hidden = true; }, 2600);
 }
 
 function gerarId() {
@@ -127,7 +177,12 @@ function postsVisiveis() {
       post.titulo.toLowerCase().includes(termo) ||
       (post.legenda || "").toLowerCase().includes(termo))
     // Com data primeiro (mais próxima no topo); sem data vão para o fim.
-    .sort((a, b) => (a.data || "9999") < (b.data || "9999") ? -1 : 1);
+    // Empate retorna 0 (ordem original mantida), como manda o sort.
+    .sort((a, b) => {
+      const dataA = a.data || "9999";
+      const dataB = b.data || "9999";
+      return dataA < dataB ? -1 : dataA > dataB ? 1 : 0;
+    });
 }
 
 function estaAtrasado(post) {
@@ -147,9 +202,11 @@ function renderizarEstatisticas() {
 function renderizarLista() {
   const visiveis = postsVisiveis();
   mensagemVazia.hidden = visiveis.length > 0;
-  if (visiveis.length === 0 && posts.length > 0) {
-    mensagemVazia.textContent = "Nenhum post bate com esse filtro/busca. Tente outra combinação 🔎";
-  }
+  // Dois textos: filtro sem resultado x nenhum post ainda. Precisa
+  // trocar nos dois sentidos, senão o texto do filtro fica para sempre.
+  mensagemVazia.textContent = posts.length > 0
+    ? "Nenhum post bate com esse filtro/busca. Tente outra combinação 🔎"
+    : "Nenhum post por aqui ainda. Adicione a primeira ideia no formulário ao lado 👈";
 
   listaPosts.innerHTML = visiveis.map((post) => `
     <article class="cartao" data-status="${escaparHtml(post.status)}">
@@ -164,10 +221,10 @@ function renderizarLista() {
       </div>
       ${post.legenda ? `<p class="legenda">${escaparHtml(post.legenda)}</p>` : ""}
       <div class="cartao-acoes">
-        <button type="button" data-acao="copiar" data-id="${escaparHtml(post.id)}">📋 Copiar legenda</button>
-        <button type="button" data-acao="editar" data-id="${escaparHtml(post.id)}">✏️ Editar</button>
-        <button type="button" data-acao="duplicar" data-id="${escaparHtml(post.id)}">⧉ Duplicar</button>
-        <button type="button" class="perigo" data-acao="excluir" data-id="${escaparHtml(post.id)}">🗑️ Excluir</button>
+        <button type="button" data-acao="copiar" data-id="${escaparHtml(post.id)}" aria-label="Copiar legenda do post ${escaparHtml(post.titulo)}">📋 Copiar legenda</button>
+        <button type="button" data-acao="editar" data-id="${escaparHtml(post.id)}" aria-label="Editar post ${escaparHtml(post.titulo)}">✏️ Editar</button>
+        <button type="button" data-acao="duplicar" data-id="${escaparHtml(post.id)}" aria-label="Duplicar post ${escaparHtml(post.titulo)}">⧉ Duplicar</button>
+        <button type="button" class="perigo" data-acao="excluir" data-id="${escaparHtml(post.id)}" aria-label="Excluir post ${escaparHtml(post.titulo)}">🗑️ Excluir</button>
       </div>
     </article>`).join("");
 }
@@ -196,20 +253,26 @@ formulario.addEventListener("submit", (evento) => {
     data: campoData.value,
     status: campoStatus.value,
   };
-  if (!dados.titulo) return;
-
-  if (campoId.value) {
-    const indice = posts.findIndex((post) => post.id === campoId.value);
-    if (indice >= 0) posts[indice] = { ...posts[indice], ...dados };
-    mostrarAviso("Post atualizado ✔");
-  } else {
-    posts.push({ id: gerarId(), ...dados });
-    mostrarAviso("Post adicionado ✔");
+  if (!dados.titulo) {
+    // Título só com espaços passa no "required" do HTML: avisar em
+    // vez de ignorar o envio em silêncio.
+    mostrarAviso("Dê um título ao post antes de salvar 🙂");
+    campoTitulo.focus();
+    return;
   }
 
-  salvarPosts();
+  const editando = Boolean(campoId.value);
+  if (editando) {
+    const indice = posts.findIndex((post) => post.id === campoId.value);
+    if (indice >= 0) posts[indice] = { ...posts[indice], ...dados };
+  } else {
+    posts.push({ id: gerarId(), ...dados });
+  }
+
+  const salvou = salvarPosts();
   limparFormulario();
   renderizar();
+  if (salvou) mostrarAviso(editando ? "Post atualizado ✔" : "Post adicionado ✔");
 });
 
 botaoCancelar.addEventListener("click", limparFormulario);
@@ -224,7 +287,7 @@ listaPosts.addEventListener("click", async (evento) => {
     const texto = post.legenda || post.titulo;
     try {
       await navigator.clipboard.writeText(texto);
-      mostrarAviso("Legenda copiada 📋");
+      mostrarAviso(post.legenda ? "Legenda copiada 📋" : "Sem legenda: copiei o título 📋");
     } catch {
       mostrarAviso("Não consegui copiar automaticamente 😕");
     }
@@ -254,17 +317,17 @@ listaPosts.addEventListener("click", async (evento) => {
       data: "",
       status: "ideia",
     });
-    salvarPosts();
+    const salvou = salvarPosts();
     renderizar();
-    mostrarAviso("Post duplicado como ideia ⧉");
+    if (salvou) mostrarAviso("Post duplicado como ideia ⧉");
   }
 
   if (botao.dataset.acao === "excluir") {
     if (!confirm(`Excluir o post "${post.titulo}"?`)) return;
     posts = posts.filter((item) => item.id !== post.id);
-    salvarPosts();
+    const salvou = salvarPosts();
     renderizar();
-    mostrarAviso("Post excluído 🗑️");
+    if (salvou) mostrarAviso("Post excluído 🗑️");
   }
 });
 
@@ -306,36 +369,22 @@ document.getElementById("botao-exportar").addEventListener("click", () => {
   mostrarAviso("Backup exportado ⬇");
 });
 
+// O botão é um <button> de verdade (alcançável por teclado); o input
+// de arquivo fica escondido e só abre quando o botão é acionado.
+document.getElementById("botao-importar").addEventListener("click", () => {
+  document.getElementById("campo-importar").click();
+});
+
 document.getElementById("campo-importar").addEventListener("change", async (evento) => {
   const arquivo = evento.target.files[0];
   if (!arquivo) return;
   try {
     const dados = JSON.parse(await arquivo.text());
     if (!Array.isArray(dados)) throw new Error("formato inválido");
-    // Mantém só itens com título e preenche campos que faltarem.
-    // O id vem do arquivo: só aceita padrão seguro (letras, números,
-    // - e _) e sem repetir; qualquer outro é regenerado. Id cru no
-    // HTML quebrava o atributo data-id e injetava marcação (XSS), e
-    // id duplicado fazia excluir um post apagar todos com o mesmo id.
-    const idsUsados = new Set();
-    const idSeguro = (idBruto) => {
-      let id = String(idBruto || "");
-      if (!/^[A-Za-z0-9_-]+$/.test(id) || idsUsados.has(id)) {
-        do { id = gerarId(); } while (idsUsados.has(id));
-      }
-      idsUsados.add(id);
-      return id;
-    };
-    const importados = dados
-      .filter((item) => item && typeof item.titulo === "string" && item.titulo.trim())
-      .map((item) => ({
-        id: idSeguro(item.id),
-        titulo: item.titulo,
-        legenda: String(item.legenda || ""),
-        plataforma: String(item.plataforma || "Instagram"),
-        data: String(item.data || ""),
-        status: ROTULOS_STATUS[item.status] ? item.status : "ideia",
-      }));
+    // Mesma limpeza de quando carrega do localStorage: só itens com
+    // título, tipos garantidos e id seguro sem repetir (ver
+    // normalizarPosts).
+    const importados = normalizarPosts(dados);
     // Arquivo sem nenhum post válido NÃO apaga os posts atuais.
     if (importados.length === 0) {
       mostrarAviso("Arquivo sem posts válidos: seus posts foram mantidos 😕");
@@ -349,9 +398,9 @@ document.getElementById("campo-importar").addEventListener("change", async (even
       return;
     }
     posts = importados;
-    salvarPosts();
+    const salvou = salvarPosts();
     renderizar();
-    mostrarAviso(`${posts.length} posts importados ⬆`);
+    if (salvou) mostrarAviso(`${posts.length} posts importados ⬆`);
   } catch {
     mostrarAviso("Arquivo inválido: esperava um JSON exportado daqui 😕");
   } finally {
@@ -362,7 +411,13 @@ document.getElementById("campo-importar").addEventListener("change", async (even
 
 // Exportar CSV (abre no Excel/Google Planilhas; ; como separador p/ PT-BR)
 document.getElementById("botao-exportar-csv").addEventListener("click", () => {
-  const escapar = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const escapar = (v) => {
+    let texto = String(v ?? "");
+    // Célula começando com = + - @ vira fórmula ao abrir na planilha:
+    // o apóstrofo na frente força a planilha a tratar como texto.
+    if (/^\s*[=+\-@]/.test(texto)) texto = `'${texto}`;
+    return `"${texto.replaceAll('"', '""')}"`;
+  };
   const linhas = [["titulo","legenda","plataforma","data","status"].join(";")];
   for (const post of posts) {
     linhas.push([post.titulo, post.legenda, post.plataforma, post.data, ROTULOS_STATUS[post.status] || post.status].map(escapar).join(";"));

@@ -22,7 +22,7 @@
         escreva a legenda, marque a data e acompanhe o que já foi publicado.
         Tudo fica salvo no seu navegador.
       </p>
-      <div class="estatisticas" id="estatisticas" aria-label="Resumo dos posts"></div>
+      <div class="estatisticas" id="estatisticas" role="group" aria-label="Resumo dos posts"></div>
     </div>
   </header>
 
@@ -79,7 +79,7 @@
       <div class="acoes-formulario">
         <button type="button" class="botao discreto" id="botao-exportar">⬇ Exportar JSON</button>
         <button type="button" class="botao discreto" id="botao-exportar-csv">⬇ Exportar CSV</button>
-        <label class="botao discreto arquivo" for="campo-importar">⬆ Importar JSON</label>
+        <button type="button" class="botao discreto" id="botao-importar">⬆ Importar JSON</button>
         <input type="file" id="campo-importar" accept="application/json,.json" hidden>
       </div>
     </section>

@@ -15,6 +15,9 @@ persistence well enough to explain every part of it.
 ## What it does
 
 - Create, edit, duplicate and delete posts
+- Overdue-post alert: a post whose date has passed and is not published
+  yet is flagged on its card
+- Counters at the top: total, ideas, scheduled, published and overdue
 - Search by title or caption; filter by status and platform
 - Copy a caption straight into the social network
 - Export/import a JSON backup, or export CSV for a spreadsheet

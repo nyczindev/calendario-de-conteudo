@@ -32,7 +32,7 @@ web: manipulação do DOM, eventos, formulários e persistência local.
 - 💾 Persistência em `localStorage` (os dados ficam salvos no navegador)
 - ⬇️⬆️ Exportar e importar backup em JSON
 - 📄 Exportar CSV para abrir os posts no Excel/Google Planilhas
-- 📊 Contadores no topo: total, ideias, agendados e publicados
+- 📊 Contadores no topo: total, ideias, agendados, publicados e atrasados
 - 📱 Layout responsivo (funciona bem no celular)
 
 ## Tecnologias
@@ -73,10 +73,14 @@ como funciona — pode editar ou apagar sem medo.
 
 ```text
 calendario-de-conteudo/
-├── index.html   # estrutura da página
-├── style.css    # visual (paleta quente, layout responsivo)
-├── app.js       # lógica: CRUD, filtros, busca, localStorage, backup
-├── LICENSE       # licença MIT
+├── index.html              # estrutura da página
+├── style.css               # visual (paleta quente, layout responsivo)
+├── app.js                  # lógica: CRUD, filtros, busca, localStorage, backup
+├── docs/                   # banner, screenshot e imagem de compartilhamento
+├── .github/                # template de pull request
+├── CONTRIBUTING.md         # como contribuir
+├── LICENSE                 # licença MIT
+├── README_EN.md            # English version
 └── README.md
 ```
 
