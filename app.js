@@ -93,6 +93,18 @@ function formatarData(dataIso) {
   return `${dia}/${mes}/${ano}`;
 }
 
+function dataLocalHoje() {
+  // Data de hoje no fuso de quem usa (formato ISO: AAAA-MM-DD).
+  // Não usar toISOString(): ele é UTC, então à noite no Brasil
+  // (UTC-3) já viraria o dia seguinte e um post agendado para
+  // hoje apareceria como atrasado a partir das 21h.
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = String(agora.getMonth() + 1).padStart(2, "0");
+  const dia = String(agora.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
 function mostrarAviso(mensagem) {
   aviso.textContent = mensagem;
   aviso.hidden = false;
@@ -119,7 +131,7 @@ function postsVisiveis() {
 }
 
 function estaAtrasado(post) {
-  return post.data && post.status !== "publicado" && post.data < new Date().toISOString().slice(0, 10);
+  return post.data && post.status !== "publicado" && post.data < dataLocalHoje();
 }
 
 function renderizarEstatisticas() {
@@ -288,7 +300,7 @@ document.getElementById("botao-exportar").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `calendario-de-conteudo-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `calendario-de-conteudo-${dataLocalHoje()}.json`;
   link.click();
   URL.revokeObjectURL(url);
   mostrarAviso("Backup exportado ⬇");
@@ -331,7 +343,7 @@ document.getElementById("botao-exportar-csv").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `calendario-de-conteudo-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `calendario-de-conteudo-${dataLocalHoje()}.csv`;
   link.click();
   URL.revokeObjectURL(url);
   mostrarAviso("CSV exportado ⬇");
