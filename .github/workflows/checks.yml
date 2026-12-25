@@ -21,3 +21,5 @@ jobs:
           test -f app.js
           grep -q 'href="style.css"' index.html
           grep -q 'src="app.js"' index.html
+      - name: Testes do calendário
+        run: node --test tests/app.test.js
