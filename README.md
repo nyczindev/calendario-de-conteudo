@@ -106,6 +106,8 @@ versão com login e banco de dados para acessar de vários aparelhos.
 
 ## Changelog
 
+- **v1.1.3** (25/12/2026) — contadores com singular/plural correto ("1 ideia"), testes automatizados em Node rodando no CI e `CHANGELOG.md` padronizado
 - **v1.1.2** (22/12/2026) — favicon, meta tags de compartilhamento e acessibilidade.
+- **v1.1.1** (22/12/2026) — alerta de atrasado pela data local e importação de backup segura, sem brecha de XSS
 - **v1.1.0** (21/12/2026) — ⚠️ Alerta de post atrasado (data passou e ainda não publicou), no cartão e nos contadores
 - **v1.0.0** (21/12/2026) — primeira versão pública, com release para download.

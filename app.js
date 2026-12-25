@@ -189,14 +189,18 @@ function estaAtrasado(post) {
   return post.data && post.status !== "publicado" && post.data < dataLocalHoje();
 }
 
+function rotuloContagem(quantidade, singular, plural) {
+  return quantidade === 1 ? singular : plural;
+}
+
 function renderizarEstatisticas() {
   const contar = (status) => posts.filter((post) => post.status === status).length;
   estatisticas.innerHTML = `
-    <span class="estatistica"><strong>${posts.length}</strong> posts no total</span>
-    <span class="estatistica"><strong>${contar("ideia")}</strong> ideias</span>
-    <span class="estatistica"><strong>${contar("agendado")}</strong> agendados</span>
-    <span class="estatistica"><strong>${contar("publicado")}</strong> publicados</span>
-    <span class="estatistica"><strong>${posts.filter(estaAtrasado).length}</strong> atrasados ⚠️</span>`;
+    <span class="estatistica"><strong>${posts.length}</strong> ${rotuloContagem(posts.length, "post no total", "posts no total")}</span>
+    <span class="estatistica"><strong>${contar("ideia")}</strong> ${rotuloContagem(contar("ideia"), "ideia", "ideias")}</span>
+    <span class="estatistica"><strong>${contar("agendado")}</strong> ${rotuloContagem(contar("agendado"), "agendado", "agendados")}</span>
+    <span class="estatistica"><strong>${contar("publicado")}</strong> ${rotuloContagem(contar("publicado"), "publicado", "publicados")}</span>
+    <span class="estatistica"><strong>${posts.filter(estaAtrasado).length}</strong> ${rotuloContagem(posts.filter(estaAtrasado).length, "atrasado", "atrasados")} ⚠️</span>`;
 }
 
 function renderizarLista() {
